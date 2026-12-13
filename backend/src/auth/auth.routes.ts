@@ -115,3 +115,42 @@ authRouter.post("/login", async (request, response) => {
     token: createToken(user.id),
   });
 });
+
+authRouter.get("/me", async (request, response) => {
+  const authorization = request.header("authorization");
+  const token = authorization?.match(/^Bearer ([^\s]+)$/)?.[1];
+  if (!token) {
+    response.status(401).json({ error: "Authentication required" });
+    return;
+  }
+
+  let payload: string | jwt.JwtPayload;
+  try {
+    payload = jwt.verify(token, requiredEnv("JWT_SECRET"), {
+      issuer: "event-saas",
+      audience: "event-saas",
+    });
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      response.status(401).json({ error: "Invalid or expired session" });
+      return;
+    }
+    throw error;
+  }
+
+  if (typeof payload === "string" || typeof payload.sub !== "string") {
+    response.status(401).json({ error: "Invalid session" });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.sub },
+    select: publicUserSelect,
+  });
+  if (!user) {
+    response.status(401).json({ error: "User session no longer exists" });
+    return;
+  }
+
+  response.json({ user });
+});

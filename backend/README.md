@@ -36,5 +36,6 @@ npm run dev
 
 - `POST /api/auth/register` accepts `{ "name", "email", "phoneNumber", "password" }`, creates an account with the `CUSTOMER` role, and returns `201` with `{ "user", "token" }`.
 - `POST /api/auth/login` accepts `{ "email", "password" }` and returns `200` with `{ "user", "token" }`.
+- `GET /api/auth/me` requires `Authorization: Bearer <token>` and returns the authenticated user, or `401` if the token is invalid or expired.
 
-The returned one-hour JWT is intended for bearer authentication on protected API routes. Passwords are stored as bcrypt hashes and never included in responses.
+The returned one-hour JWT is used by the frontend server to establish and verify its `HttpOnly` session cookie. Passwords are stored as bcrypt hashes and never included in responses.

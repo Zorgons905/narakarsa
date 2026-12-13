@@ -17,14 +17,17 @@ npm run dev
 
 Open [http://localhost:3000/login](http://localhost:3000/login) to sign in or
 [http://localhost:3000/register](http://localhost:3000/register) to create a test account.
-The authentication pages call `http://localhost:4000` by default. To use a
-different backend URL, set `NEXT_PUBLIC_API_URL` before starting Next.js.
+The authentication pages use same-origin Next.js API routes, which proxy
+requests to `http://localhost:4000` by default. To use a different backend URL,
+set `NARAKARSA_API_URL` in the frontend environment before starting Next.js.
 
-The API must allow the frontend origin through its `FRONTEND_ORIGIN` setting.
-Successful responses are shown in the page; the returned token is not persisted
-in the browser.
+After login, the JWT is stored in a one-hour, `HttpOnly`, `SameSite=Lax` cookie
+and the app redirects to `/`. The browser never receives the JWT in JavaScript.
+The backend's `GET /api/auth/me` endpoint validates the session when the app
+loads. The profile page's Keluar action clears the cookie.
 
-The root route (`/`) remains the existing component demo.
+Registration creates the account but does not log the user in automatically;
+continue to the login page after registering.
 
 ## Learn More
 
